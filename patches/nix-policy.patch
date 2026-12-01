@@ -1,6 +1,6 @@
 --- a/internal/settings/settings.go
 +++ b/internal/settings/settings.go
-@@ -1425,6 +1425,11 @@
+@@ -3162,6 +3162,11 @@
  }
  
  func (s Settings) normal() Settings {
@@ -9,17 +9,22 @@
 +	s.NoUsageStats = true
 +	s.NoAutoUpdate = true
 +	s.NoAutoDownload = true
+ 	s.Name = CleanName(s.Name)
+ 	s.ClaudeWaysOut = cleanWaysOut(s.ClaudeWaysOut)
  	if s.Theme == "" {
- 		s.Theme = "system"
- 	}
 --- a/internal/gateway/gateway.go
 +++ b/internal/gateway/gateway.go
-@@ -572,3 +572,3 @@
--	// and keeps the community's plugins up to date, noting others' updates, and the Bun they run on
-+	// Keep community plugins current; Nix supplies the pinned Bun runtime.
- 	go plugin.KeepUpdated(ctx)
--	go plugin.KeepBunUpdated(ctx)
-+	// Bun updates are managed by Nix.
+@@ -1036,9 +1036,8 @@
+ 		bg.Go("provider.KeepRemoteListsFollowed", func() { provider.KeepRemoteListsFollowed(ctx) })
+ 		// and reads the group rate of each key of a relay given a top-up rate (@YIXIE233 on X)
+ 		bg.Go("provider.KeepKeyRatesRead", func() { provider.KeepKeyRatesRead(ctx) })
+-		// and keeps the community's plugins up to date, noting others' updates, and the Bun they run on
++		// Keep community plugins current. Nix supplies the pinned Bun runtime.
+ 		bg.Go("plugin.KeepUpdated", func() { plugin.KeepUpdated(ctx) })
+-		bg.Go("plugin.KeepBunUpdated", func() { plugin.KeepBunUpdated(ctx) })
+ 		for _, f := range WhileServing {
+ 			bg.Go(loopName(f), func() { f(ctx) })
+ 		}
 --- a/internal/plugin/updates.go
 +++ b/internal/plugin/updates.go
 @@ -273,6 +273,10 @@
