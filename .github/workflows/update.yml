@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - name: Preserve a pending dependency update
         run: bash scripts/prepare-lock.sh
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - name: Resolve sources and compute hashes
         env:
           NIXPKGS_ONLY: ${{ github.event.schedule == '0 4 * * *' }}
@@ -82,7 +82,7 @@ jobs:
           name: updated-sources
           path: candidate
       - run: cp candidate/sources.json candidate/flake.lock .
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
       - run: nix flake check --no-write-lock-file --print-build-logs
 
   pull-request:
